@@ -1,0 +1,142 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Student.GradesModel
+@{
+    ViewData["Title"] = "Моите оценки";
+    var report = Model.Report;
+}
+
+@if (Model.Error is not null)
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-person-x"></i>@Model.Error</div></div>
+}
+else if (report is not null)
+{
+    <div class="page-actions">
+        <div>
+            <h2 class="h5 fw-bold mb-1">@report.StudentName <span class="text-muted fw-normal">· @report.ClassName</span></h2>
+            <p class="text-muted mb-0 small">@report.AcademicYearName · @report.TermName</p>
+        </div>
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Печат</button>
+    </div>
+
+    <form method="get" class="filter-card">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="yearId">Учебна година</label>
+                <select id="yearId" name="yearId" class="form-select" onchange="this.form.submit()">
+                    @foreach (var y in Model.Years)
+                    {
+                        <option value="@y.Id" selected="@(Model.SelectedYearId == y.Id)">@y.Name @(y.IsActive ? "(активна)" : "")</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="termId">Срок</label>
+                <select id="termId" name="termId" class="form-select" onchange="this.form.submit()">
+                    <option value="">Всички срокове</option>
+                    @foreach (var t in Model.Terms)
+                    {
+                        <option value="@t.Id" selected="@(Model.SelectedTermId == t.Id)">@t.Name (@Display.FormatDate(t.StartDate) – @Display.FormatDate(t.EndDate))</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Покажи</button>
+                <a asp-page="Grades" class="btn btn-outline-secondary" title="Изчисти"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-blue">
+                <div class="card-body">
+                    <i class="bi bi-graph-up-arrow stat-icon"></i>
+                    <div class="stat-label">Среден успех · @report.TermName</div>
+                    <div class="stat-value" style="font-size: @(report.OverallAverage.HasValue ? "2rem" : "1.05rem"); padding-top: @(report.OverallAverage.HasValue ? "0" : "8px");">
+                        @Display.FormatAverage(report.OverallAverage)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-teal">
+                <div class="card-body">
+                    <i class="bi bi-clipboard-check stat-icon"></i>
+                    <div class="stat-label">Общо оценки</div>
+                    <div class="stat-value">@report.TotalGrades</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-purple">
+                <div class="card-body">
+                    <i class="bi bi-building stat-icon"></i>
+                    <div class="stat-label">Клас</div>
+                    <div class="stat-value">@report.ClassName</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><i class="bi bi-journal-bookmark text-primary me-2"></i>Успех по предмети и срокове</span>
+            <span class="small text-muted">Средният успех се изчислява с два знака след десетичната запетая.</span>
+        </div>
+        <div class="card-body p-0">
+            @if (report.Rows.Count == 0)
+            {
+                <div class="empty-state"><i class="bi bi-clipboard-x"></i>Няма данни за избраната учебна година.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                        <tr>
+                            <th>Предмет</th>
+                            <th>Срок</th>
+                            <th style="min-width: 220px;">Оценки</th>
+                            <th class="text-end" style="min-width: 180px;">Среден успех по предмета и срока</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var row in report.Rows)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@row.SubjectName</td>
+                                <td class="small">@row.TermName</td>
+                                <td>
+                                    @if (row.HasGrades)
+                                    {
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @foreach (var v in row.Values)
+                                            {
+                                                <span class="badge grade-badge @Display.GradeBadgeClass(v)">@v</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Няма въведени оценки</span>
+                                    }
+                                </td>
+                                <td class="text-end @(row.Average.HasValue ? "fw-bold text-primary" : "text-muted small")">
+                                    @Display.FormatAverage(row.Average)
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        @if (report.Rows.Count > 0 && report.TotalGrades == 0)
+        {
+            <div class="card-footer bg-transparent">
+                <div class="alert alert-info small mb-0"><i class="bi bi-info-circle me-1"></i>Няма въведени оценки за избрания период.</div>
+            </div>
+        }
+    </div>
+}

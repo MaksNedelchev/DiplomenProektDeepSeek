@@ -1,0 +1,74 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Teacher.Classes.DetailsModel
+@{
+    ViewData["Title"] = "Клас";
+    var c = Model.SchoolClass!;
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Клас @c.Name <span class="text-muted fw-normal">· @c.AcademicYear.Name</span></h2>
+        <p class="text-muted small mb-0">Класен ръководител: <strong>@(c.ClassTeacher?.FullName ?? "не е зададен")</strong></p>
+    </div>
+    <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people text-primary me-2"></i>Ученици в класа</span>
+                <span class="badge text-bg-light border">@Model.Students.Count</span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Students.Count == 0)
+                {
+                    <div class="empty-state"><i class="bi bi-person-x"></i>В този клас още няма активни ученици.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr><th>Ученик</th><th>Имейл</th><th>Телефон</th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var s in Model.Students)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="avatar-sm">@s.FirstName.Substring(0, 1)@s.LastName.Substring(0, 1)</span>
+                                            <span class="fw-semibold">@s.FullName</span>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted">@s.Email</td>
+                                    <td class="small text-muted">@(s.PhoneNumber ?? "—")</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-journal-check text-success me-2"></i>Предмети, които преподавате</div>
+            <div class="card-body">
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var s in Model.Subjects)
+                    {
+                        <div class="d-flex align-items-center justify-content-between gap-2 border rounded-3 px-3 py-2">
+                            <span class="fw-semibold">@s.SubjectName</span>
+                            <a asp-page="/Teacher/Grades/Index" asp-route-yearId="@s.AcademicYearId" asp-route-classId="@s.ClassId" asp-route-subjectId="@s.SubjectId" class="btn btn-sm btn-outline-primary text-nowrap">
+                                <i class="bi bi-journal-text me-1"></i>Дневник
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

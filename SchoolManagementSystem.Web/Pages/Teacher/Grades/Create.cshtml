@@ -1,0 +1,149 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Teacher.Grades.CreateModel
+@{
+    ViewData["Title"] = "Нова оценка";
+    var gradeTypes = new[]
+    {
+        (GradeType.Oral, "Устно изпитване"),
+        (GradeType.Written, "Писмено изпитване"),
+        (GradeType.Test, "Тест"),
+        (GradeType.Practical, "Практическа работа"),
+        (GradeType.Other, "Друга")
+    };
+    var selectedAssignment = Model.Assignments.FirstOrDefault(a =>
+        a.AcademicYearId == Model.SelectedYearId && a.ClassId == Model.SelectedClassId && a.SubjectId == Model.SelectedSubjectId);
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Въвеждане на нова оценка</h2>
+        <p class="text-muted small mb-0">Можете да въвеждате оценки само по предмети и класове, които са ви назначени.</p>
+    </div>
+    <a asp-page="Index" asp-route-yearId="@Model.SelectedYearId" asp-route-classId="@Model.SelectedClassId" asp-route-subjectId="@Model.SelectedSubjectId" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад към дневника</a>
+</div>
+
+@if (Model.Error is not null && Model.Assignments.Count == 0)
+{
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>@Model.Error</div>
+}
+else
+{
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label" for="yearId">Учебна година</label>
+                    <select id="yearId" name="yearId" class="form-select" onchange="this.form.submit()">
+                        @foreach (var y in Model.Years)
+                        {
+                            <option value="@y.Id" selected="@(Model.SelectedYearId == y.Id)">@y.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label" for="classId">Клас</label>
+                    <select id="classId" name="classId" class="form-select" onchange="this.form.submit()">
+                        @foreach (var c in Model.Classes)
+                        {
+                            <option value="@c.Id" selected="@(Model.SelectedClassId == c.Id)">@c.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label" for="subjectId">Предмет</label>
+                    <select id="subjectId" name="subjectId" class="form-select" onchange="this.form.submit()">
+                        @foreach (var s in Model.Subjects)
+                        {
+                            <option value="@s.Id" selected="@(Model.SelectedSubjectId == s.Id)">@s.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-12 col-lg-3">
+                    <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-arrow-repeat me-1"></i>Зареди учениците</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-4">
+            <div class="alert alert-light border small mb-4">
+                <i class="bi bi-info-circle text-primary me-1"></i>
+                @if (selectedAssignment is not null)
+                {
+                    <span>Избрано: <strong>@selectedAssignment.SubjectName</strong> · Клас <strong>@selectedAssignment.ClassName</strong> · @selectedAssignment.AcademicYearName</span>
+                }
+                else
+                {
+                    <span>Изберете валиден клас и предмет от назначенията си.</span>
+                }
+            </div>
+
+            <form method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+                <input type="hidden" asp-for="Input.AcademicYearId" />
+                <input type="hidden" asp-for="Input.ClassId" />
+                <input type="hidden" asp-for="Input.SubjectId" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Input.TermId" class="form-label"></label>
+                        <select asp-for="Input.TermId" class="form-select">
+                            <option value="">— Изберете срок —</option>
+                            @foreach (var t in Model.Terms)
+                            {
+                                <option value="@t.Id" selected="@(Model.Input.TermId == t.Id)">@t.Name (@Display.FormatDate(t.StartDate) – @Display.FormatDate(t.EndDate))</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.TermId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.StudentId" class="form-label"></label>
+                        <select asp-for="Input.StudentId" class="form-select">
+                            <option value="">— Изберете ученик —</option>
+                            @foreach (var s in Model.Students)
+                            {
+                                <option value="@s.Id" selected="@(Model.Input.StudentId == s.Id)">@s.FullName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.StudentId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <label asp-for="Input.Value" class="form-label"></label>
+                        <select asp-for="Input.Value" class="form-select">
+                            @for (var v = 2; v <= 6; v++)
+                            {
+                                <option value="@v" selected="@(Model.Input.Value == v)">@v</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.Value" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <label asp-for="Input.GradeType" class="form-label"></label>
+                        <select asp-for="Input.GradeType" class="form-select">
+                            @foreach (var gt in gradeTypes)
+                            {
+                                <option value="@((int)gt.Item1)" selected="@(Model.Input.GradeType == gt.Item1)">@gt.Item2</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.GradeType" class="text-danger small"></span>
+                    </div>
+                    <div class="col-lg-5">
+                        <label asp-for="Input.Description" class="form-label"></label>
+                        <input asp-for="Input.Description" class="form-control" maxlength="500" placeholder="По желание: тема или кратка бележка" />
+                        <span asp-validation-for="Input.Description" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Запази оценката</button>
+                    <a asp-page="Index" asp-route-yearId="@Model.SelectedYearId" asp-route-classId="@Model.SelectedClassId" asp-route-subjectId="@Model.SelectedSubjectId" class="btn btn-outline-secondary">Отказ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,171 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Teacher.Grades.IndexModel
+@{
+    ViewData["Title"] = "Дневник с оценки";
+    var book = Model.Gradebook;
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Дневник с оценки</h2>
+        <p class="text-muted mb-0 small">Изберете учебна година, клас, предмет и срок, за да видите и въвеждате оценки.</p>
+    </div>
+    @if (book is not null)
+    {
+        <a asp-page="Create" asp-route-yearId="@Model.SelectedYearId" asp-route-classId="@Model.SelectedClassId" asp-route-subjectId="@Model.SelectedSubjectId" asp-route-termId="@Model.SelectedTermId" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Нова оценка
+        </a>
+    }
+</div>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>@Model.Error</div>
+}
+
+@if (Model.Years.Count > 0)
+{
+    <form method="get" class="filter-card">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6 col-xl-2">
+                <label class="form-label" for="yearId">Учебна година</label>
+                <select id="yearId" name="yearId" class="form-select" onchange="this.form.submit()">
+                    @foreach (var y in Model.Years)
+                    {
+                        <option value="@y.Id" selected="@(Model.SelectedYearId == y.Id)">@y.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-2">
+                <label class="form-label" for="classId">Клас</label>
+                <select id="classId" name="classId" class="form-select" onchange="this.form.submit()">
+                    @foreach (var c in Model.Classes)
+                    {
+                        <option value="@c.Id" selected="@(Model.SelectedClassId == c.Id)">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="subjectId">Предмет</label>
+                <select id="subjectId" name="subjectId" class="form-select" onchange="this.form.submit()">
+                    @foreach (var s in Model.Subjects)
+                    {
+                        <option value="@s.Id" selected="@(Model.SelectedSubjectId == s.Id)">@s.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="termId">Срок</label>
+                <select id="termId" name="termId" class="form-select" onchange="this.form.submit()">
+                    @foreach (var t in Model.Terms)
+                    {
+                        <option value="@t.Id" selected="@(Model.SelectedTermId == t.Id)">@t.Name (@Display.FormatDate(t.StartDate) – @Display.FormatDate(t.EndDate))</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-xl-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Покажи</button>
+                <a asp-page="Index" class="btn btn-outline-secondary" title="Изчисти"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </form>
+}
+
+@if (book is not null)
+{
+    <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>
+                <i class="bi bi-journal-text text-primary me-2"></i>
+                @book.SubjectName · Клас @book.ClassName · @book.TermName
+                <span class="text-muted fw-normal small ms-1">(@book.AcademicYearName)</span>
+            </span>
+            <span class="badge text-bg-light border fs-6">Среден успех: @Display.FormatAverage(book.OverallAverage)</span>
+        </div>
+        <div class="card-body p-0">
+            @if (book.Students.Count == 0)
+            {
+                <div class="empty-state"><i class="bi bi-people"></i>В този клас няма активни ученици.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                        <tr>
+                            <th style="min-width: 220px;">Ученик</th>
+                            <th>Оценки в срока</th>
+                            <th style="min-width: 170px;">Среден успех</th>
+                            <th class="text-end">Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var row in book.Students)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="avatar-sm">@row.StudentName.Substring(0, 1)</span>
+                                        <span class="fw-semibold">@row.StudentName</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (row.Grades.Count == 0)
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-flex flex-wrap gap-2">
+                                            @foreach (var g in row.Grades)
+                                            {
+                                                <span class="d-inline-flex align-items-center gap-1" title="@Display.GradeTypeName(g.GradeType) · @Display.FormatDate(g.DateCreated) · @g.TeacherName">
+                                                    <span class="badge grade-badge @Display.GradeBadgeClass(g.Value)">@g.Value</span>
+                                                    <span class="small text-muted">@Display.GradeTypeName(g.GradeType)</span>
+                                                    @if (g.TeacherId == Model.CurrentTeacherId)
+                                                    {
+                                                        <a asp-page="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-link p-0 ms-1" title="Редактирай оценката"><i class="bi bi-pencil-square"></i></a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-lock text-muted small ms-1" title="Оценка, въведена от друг преподавател — само за преглед"></i>
+                                                    }
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (row.Average.HasValue)
+                                    {
+                                        <span class="fw-bold text-primary">@Display.FormatAverage(row.Average)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Няма въведени оценки</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-page="Create" asp-route-yearId="@book.AcademicYearId" asp-route-classId="@book.ClassId" asp-route-subjectId="@book.SubjectId" asp-route-termId="@book.TermId" asp-route-studentId="@row.StudentId" class="btn btn-sm btn-outline-primary text-nowrap">
+                                        <i class="bi bi-plus-lg me-1"></i>Оценка
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        @if (book.Students.Any(s => s.Grades.Any(g => g.TeacherId != Model.CurrentTeacherId)))
+        {
+            <div class="card-footer bg-transparent small text-muted">
+                <i class="bi bi-lock me-1"></i>Оценките, отбелязани със замък, са въведени от друг преподавател и могат само да се преглеждат.
+            </div>
+        }
+    </div>
+}
+else if (Model.Error is null)
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-journal-text"></i>Изберете клас и предмет, за да отворите дневника.</div></div>
+}

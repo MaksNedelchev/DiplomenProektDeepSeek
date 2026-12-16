@@ -1,0 +1,50 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Teacher.Classes.IndexModel
+@{
+    ViewData["Title"] = "Моите класове";
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Моите класове</h2>
+        <p class="text-muted mb-0 small">Класовете и предметите, на които преподавате. Оттук можете да отворите дневника за оценки.</p>
+    </div>
+    <a asp-page="/Teacher/Grades/Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Нова оценка</a>
+</div>
+
+@if (Model.Groups.Count == 0)
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-building"></i>Още няма назначени класове и предмети. Свържете се с администратор.</div></div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var g in Model.Groups)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <span><i class="bi bi-building text-primary me-2"></i>@g.ClassName</span>
+                        <span class="badge text-bg-light border">@g.AcademicYearName</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var s in g.Subjects)
+                            {
+                                <div class="d-flex align-items-center justify-content-between gap-2 border rounded-3 px-3 py-2">
+                                    <span class="fw-semibold">@s.SubjectName</span>
+                                    <a asp-page="/Teacher/Grades/Index" asp-route-yearId="@g.AcademicYearId" asp-route-classId="@g.ClassId" asp-route-subjectId="@s.SubjectId" class="btn btn-sm btn-outline-primary text-nowrap">
+                                        <i class="bi bi-journal-text me-1"></i>Дневник
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a asp-page="Details" asp-route-id="@g.ClassId" class="btn btn-sm btn-outline-secondary w-100"><i class="bi bi-people me-1"></i>Ученици и информация за класа</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

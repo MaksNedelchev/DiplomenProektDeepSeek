@@ -1,0 +1,142 @@
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(AppRoles.Administrator);
+    var isTeacher = User.IsInRole(AppRoles.Teacher);
+    var isStudent = User.IsInRole(AppRoles.Student);
+    var pageTitle = ViewData["Title"] as string ?? "Начало";
+    var roleLabel = isAdmin ? "Администратор" : isTeacher ? "Преподавател" : isStudent ? "Ученик" : string.Empty;
+    var roleHome = isAdmin ? "/Admin/Dashboard" : isTeacher ? "/Teacher/Dashboard" : isStudent ? "/Student/Dashboard" : "/";
+}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle · Училищна система</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(isAuthenticated ? "app-body" : "auth-body")">
+@if (!isAuthenticated)
+{
+    @RenderBody()
+}
+else
+{
+    <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+            <a asp-page="@roleHome" class="brand-link">
+                <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+                <span>
+                    <strong>Училище</strong>
+                    <small>Учебен процес</small>
+                </span>
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-light d-lg-none" id="sidebarClose" aria-label="Затвори менюто">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <nav class="sidebar-nav" aria-label="Основна навигация">
+            @if (isAdmin)
+            {
+                <div class="nav-section">Управление</div>
+                <a class="nav-item" asp-page="/Admin/Dashboard"><i class="bi bi-speedometer2"></i><span>Табло</span></a>
+                <a class="nav-item" asp-page="/Admin/Students/Index"><i class="bi bi-people"></i><span>Ученици</span></a>
+                <a class="nav-item" asp-page="/Admin/Teachers/Index"><i class="bi bi-person-workspace"></i><span>Преподаватели</span></a>
+                <a class="nav-item" asp-page="/Admin/Classes/Index"><i class="bi bi-building"></i><span>Класове</span></a>
+                <a class="nav-item" asp-page="/Admin/Subjects/Index"><i class="bi bi-journal-bookmark"></i><span>Предмети</span></a>
+                <div class="nav-section">Учебен процес</div>
+                <a class="nav-item" asp-page="/Admin/Schedule/Index"><i class="bi bi-calendar3"></i><span>Разписание</span></a>
+                <a class="nav-item" asp-page="/Admin/Grades/Index"><i class="bi bi-clipboard-check"></i><span>Оценки</span></a>
+                <a class="nav-item" asp-page="/Admin/Reports/Index"><i class="bi bi-bar-chart-line"></i><span>Справки</span></a>
+                <div class="nav-section">Настройки</div>
+                <a class="nav-item" asp-page="/Admin/AcademicYears/Index"><i class="bi bi-calendar-range"></i><span>Учебни години</span></a>
+                <a class="nav-item" asp-page="/Admin/Terms/Index"><i class="bi bi-calendar2-week"></i><span>Срокове</span></a>
+            }
+            else if (isTeacher)
+            {
+                <div class="nav-section">Меню</div>
+                <a class="nav-item" asp-page="/Teacher/Dashboard"><i class="bi bi-speedometer2"></i><span>Табло</span></a>
+                <a class="nav-item" asp-page="/Teacher/Schedule"><i class="bi bi-calendar3"></i><span>Моето разписание</span></a>
+                <a class="nav-item" asp-page="/Teacher/Classes/Index"><i class="bi bi-building"></i><span>Моите класове</span></a>
+                <a class="nav-item" asp-page="/Teacher/Grades/Index"><i class="bi bi-clipboard-check"></i><span>Оценки</span></a>
+                <a class="nav-item" asp-page="/Teacher/Grades/Create"><i class="bi bi-plus-circle"></i><span>Нова оценка</span></a>
+            }
+            else if (isStudent)
+            {
+                <div class="nav-section">Меню</div>
+                <a class="nav-item" asp-page="/Student/Dashboard"><i class="bi bi-speedometer2"></i><span>Табло</span></a>
+                <a class="nav-item" asp-page="/Student/Profile"><i class="bi bi-person-circle"></i><span>Моят профил</span></a>
+                <a class="nav-item" asp-page="/Student/Schedule"><i class="bi bi-calendar3"></i><span>Разписание</span></a>
+                <a class="nav-item" asp-page="/Student/Grades"><i class="bi bi-clipboard-check"></i><span>Моите оценки</span></a>
+            }
+        </nav>
+        <div class="sidebar-footer">
+            <div class="small text-white-50">Дипломен проект</div>
+            <div class="small text-white-50">ASP.NET Core · MySQL</div>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <button type="button" class="btn btn-light border d-lg-none" id="sidebarToggle" aria-label="Отвори менюто">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="page-heading text-truncate">@pageTitle</h1>
+                    <nav aria-label="breadcrumb" class="d-none d-md-block">
+                        <ol class="breadcrumb mb-0 small">
+                            <li class="breadcrumb-item"><a asp-page="@roleHome">Начало</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">@pageTitle</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <div class="user-chip d-none d-sm-flex">
+                    <span class="user-avatar">@(User.Identity?.Name?.Substring(0, 1).ToUpperInvariant() ?? "?")</span>
+                    <span class="d-none d-md-inline">
+                        <strong>@User.Identity?.Name</strong>
+                        <small>@roleLabel</small>
+                    </span>
+                </div>
+                <form method="post" asp-page="/Account/Logout" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Изход">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Изход</span>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="app-content">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>@success
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Затвори"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>@error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Затвори"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+        <footer class="app-footer">
+            <span>© @DateTime.Now.Year Училищна система за управление на учебния процес</span>
+        </footer>
+    </div>
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,229 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Admin.Schedule.EditModel
+@{
+    ViewData["Title"] = "Редакция на учебен час";
+    var days = new[]
+    {
+        (SchoolDayOfWeek.Monday, "Понеделник"),
+        (SchoolDayOfWeek.Tuesday, "Вторник"),
+        (SchoolDayOfWeek.Wednesday, "Сряда"),
+        (SchoolDayOfWeek.Thursday, "Четвъртък"),
+        (SchoolDayOfWeek.Friday, "Петък")
+    };
+    var currentSubject = Model.Eligible.FirstOrDefault(a => a.SubjectId == Model.Input.SubjectId && a.ClassId == Model.Input.ClassId);
+    var currentTeacher = Model.Eligible.FirstOrDefault(a => a.TeacherId == Model.Input.TeacherId && a.ClassId == Model.Input.ClassId && a.SubjectId == Model.Input.SubjectId);
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Редактиране на учебен час</h2>
+        <p class="text-muted small mb-0">
+            Учебна година: <strong>@Model.AcademicYearName</strong>. При проверката за конфликти текущият час се изключва.
+        </p>
+    </div>
+    <a asp-page="Index" asp-route-yearId="@Model.Input.AcademicYearId" asp-route-classId="@Model.Input.ClassId" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад към разписанието</a>
+</div>
+
+@if (Model.CurrentAssignmentMissing)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        Назначението на преподавателя по този предмет в този клас вече не съществува. Можете да изберете друго валидно назначение или да изтриете часа.
+    </div>
+}
+
+<div class="card">
+    <div class="card-body p-4">
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <input type="hidden" asp-for="Input.AcademicYearId" />
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Input.ClassId" class="form-label"></label>
+                    <select asp-for="Input.ClassId" class="form-select" id="Input_ClassId">
+                        @foreach (var c in Model.Classes)
+                        {
+                            <option value="@c.Id" selected="@(Model.Input.ClassId == c.Id)">@c.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.ClassId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.SubjectId" class="form-label"></label>
+                    <select asp-for="Input.SubjectId" class="form-select" id="Input_SubjectId">
+                        @foreach (var a in Model.Eligible.Where(a => a.ClassId == Model.Input.ClassId).GroupBy(a => a.SubjectId).Select(g => g.First()))
+                        {
+                            <option value="@a.SubjectId" selected="@(Model.Input.SubjectId == a.SubjectId)">@a.Subject.Name</option>
+                        }
+                        @if (currentSubject is null && Model.Eligible.All(a => a.ClassId != Model.Input.ClassId || a.SubjectId != Model.Input.SubjectId))
+                        {
+                            <option value="@Model.Input.SubjectId" selected="selected">@(Model.Input.SubjectId > 0 ? "Текущ предмет" : "—")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.SubjectId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.TeacherId" class="form-label"></label>
+                    <select asp-for="Input.TeacherId" class="form-select" id="Input_TeacherId">
+                        @foreach (var a in Model.Eligible.Where(a => a.ClassId == Model.Input.ClassId && a.SubjectId == Model.Input.SubjectId))
+                        {
+                            <option value="@a.TeacherId" selected="@(Model.Input.TeacherId == a.TeacherId)">@a.Teacher.FullName</option>
+                        }
+                        @if (currentTeacher is null && Model.Eligible.All(a => a.ClassId != Model.Input.ClassId || a.SubjectId != Model.Input.SubjectId || a.TeacherId != Model.Input.TeacherId))
+                        {
+                            <option value="@Model.Input.TeacherId" selected="selected">@(Model.Input.TeacherId > 0 ? "Текущ преподавател" : "—")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.TeacherId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Input.DayOfWeek" class="form-label"></label>
+                    <select asp-for="Input.DayOfWeek" class="form-select">
+                        @foreach (var d in days)
+                        {
+                            <option value="@((int)d.Item1)">@d.Item2</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.DayOfWeek" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.LessonNumber" class="form-label"></label>
+                    <select asp-for="Input.LessonNumber" class="form-select" id="Input_LessonNumber">
+                        @for (var i = 1; i <= 7; i++)
+                        {
+                            <option value="@i">@i час</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.LessonNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label asp-for="Input.StartTime" class="form-label"></label>
+                    <input asp-for="Input.StartTime" type="time" class="form-control" id="Input_StartTime" asp-format="{0:hh\:mm}" />
+                    <span asp-validation-for="Input.StartTime" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label asp-for="Input.EndTime" class="form-label"></label>
+                    <input asp-for="Input.EndTime" type="time" class="form-control" id="Input_EndTime" asp-format="{0:hh\:mm}" />
+                    <span asp-validation-for="Input.EndTime" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Запази промените</button>
+                <a asp-page="Index" asp-route-yearId="@Model.Input.AcademicYearId" asp-route-classId="@Model.Input.ClassId" class="btn btn-outline-secondary">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const assignments = @Html.Raw(Model.EligibleJson);
+            const classSel = document.getElementById("Input_ClassId");
+            const subjectSel = document.getElementById("Input_SubjectId");
+            const teacherSel = document.getElementById("Input_TeacherId");
+            const lessonSel = document.getElementById("Input_LessonNumber");
+            const startInput = document.getElementById("Input_StartTime");
+            const endInput = document.getElementById("Input_EndTime");
+            if (!classSel || !subjectSel || !teacherSel) return;
+
+            function uniqueBy(arr, keyFn) {
+                const seen = new Set();
+                return arr.filter(function (x) {
+                    const k = keyFn(x);
+                    if (seen.has(k)) return false;
+                    seen.add(k);
+                    return true;
+                });
+            }
+
+            function rebuildTeachers(preferredTeacher, allowFallback) {
+                const classId = Number(classSel.value);
+                const subjectId = Number(subjectSel.value);
+                const teachers = uniqueBy(assignments.filter(function (a) {
+                    return a.classId === classId && a.subjectId === subjectId;
+                }), function (a) { return a.teacherId; });
+
+                const previousTeacherText = teacherSel.selectedOptions[0] ? teacherSel.selectedOptions[0].textContent : "Текущ преподавател";
+                teacherSel.innerHTML = "";
+                if (teachers.length === 0 && !(allowFallback && preferredTeacher)) {
+                    teacherSel.innerHTML = '<option value="">— Няма преподаватели —</option>';
+                    return;
+                }
+                teachers.forEach(function (t) {
+                    const opt = document.createElement("option");
+                    opt.value = t.teacherId;
+                    opt.textContent = t.teacherName;
+                    teacherSel.appendChild(opt);
+                });
+                if (preferredTeacher && teachers.some(function (t) { return String(t.teacherId) === String(preferredTeacher); })) {
+                    teacherSel.value = String(preferredTeacher);
+                } else if (allowFallback && preferredTeacher) {
+                    const keep = document.createElement("option");
+                    keep.value = preferredTeacher;
+                    keep.textContent = previousTeacherText;
+                    teacherSel.insertBefore(keep, teacherSel.firstChild);
+                    teacherSel.value = String(preferredTeacher);
+                }
+            }
+
+            function rebuildSubjects(preferredSubject, allowFallback) {
+                const classId = Number(classSel.value);
+                const subjects = uniqueBy(assignments.filter(function (a) {
+                    return a.classId === classId;
+                }), function (a) { return a.subjectId; });
+
+                const previousTeacher = teacherSel.value;
+                const previousSubjectText = subjectSel.selectedOptions[0] ? subjectSel.selectedOptions[0].textContent : "Текущ предмет";
+                subjectSel.innerHTML = "";
+                if (subjects.length === 0 && !(allowFallback && preferredSubject)) {
+                    subjectSel.innerHTML = '<option value="">— Няма предмети —</option>';
+                    rebuildTeachers(null, false);
+                    return;
+                }
+                subjects.forEach(function (s) {
+                    const opt = document.createElement("option");
+                    opt.value = s.subjectId;
+                    opt.textContent = s.subjectName;
+                    subjectSel.appendChild(opt);
+                });
+                if (preferredSubject && subjects.some(function (s) { return String(s.subjectId) === String(preferredSubject); })) {
+                    subjectSel.value = String(preferredSubject);
+                } else if (allowFallback && preferredSubject) {
+                    const keep = document.createElement("option");
+                    keep.value = preferredSubject;
+                    keep.textContent = previousSubjectText;
+                    subjectSel.insertBefore(keep, subjectSel.firstChild);
+                    subjectSel.value = String(preferredSubject);
+                }
+                rebuildTeachers(preferredSubject ? previousTeacher : null, allowFallback);
+            }
+
+            classSel.addEventListener("change", function () { rebuildSubjects(null, false); });
+            subjectSel.addEventListener("change", function () { rebuildTeachers(null, false); });
+
+            if (classSel.value) {
+                rebuildSubjects(subjectSel.value, true);
+            }
+
+            const slotTimes = {
+                "1": ["08:00", "08:40"], "2": ["08:50", "09:30"], "3": ["09:45", "10:25"],
+                "4": ["10:35", "11:15"], "5": ["11:30", "12:10"], "6": ["12:20", "13:00"],
+                "7": ["13:10", "13:50"]
+            };
+            if (lessonSel && startInput && endInput) {
+                lessonSel.addEventListener("change", function () {
+                    const t = slotTimes[lessonSel.value];
+                    if (t) {
+                        startInput.value = t[0];
+                        endInput.value = t[1];
+                    }
+                });
+            }
+        })();
+    </script>
+}

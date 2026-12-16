@@ -1,0 +1,94 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Admin.Classes.DetailsModel
+@{
+    ViewData["Title"] = "Клас";
+    var c = Model.SchoolClass!;
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Клас @c.Name <span class="text-muted fw-normal">· @c.AcademicYear.Name</span></h2>
+        <p class="text-muted small mb-0">Класен ръководител: <strong>@(c.ClassTeacher?.FullName ?? "не е зададен")</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Admin/Schedule/Index" asp-route-classId="@c.Id" class="btn btn-outline-primary"><i class="bi bi-calendar3 me-1"></i>Разписание</a>
+        <a asp-page="Edit" asp-route-id="@c.Id" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Редакция</a>
+        <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people text-primary me-2"></i>Ученици в класа</span>
+                <span class="badge text-bg-light border">@Model.Students.Count</span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Students.Count == 0)
+                {
+                    <div class="empty-state"><i class="bi bi-person-x"></i>В този клас още няма ученици.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr><th>Ученик</th><th>Имейл</th><th>Статус</th><th class="text-end">Профил</th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var s in Model.Students)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@s.FullName</td>
+                                    <td class="small text-muted">@s.Email</td>
+                                    <td>
+                                        @if (s.IsActive)
+                                        {
+                                            <span class="badge text-bg-success">Активен</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge text-bg-secondary">Архивиран</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-page="/Admin/Students/Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-arrow-left-right text-success me-2"></i>Добавяне / преместване на ученик</div>
+            <div class="card-body">
+                <p class="small text-muted">Изберете ученик от друг клас, за да го преместите в @c.Name. Ученикът запазва своя профил и оценки.</p>
+                @if (Model.MovableStudents.Count == 0)
+                {
+                    <div class="alert alert-info small mb-0">Няма други активни ученици за преместване.</div>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Move" asp-route-id="@c.Id" class="d-flex gap-2">
+                        <select name="studentId" class="form-select" required>
+                            <option value="">— Изберете ученик —</option>
+                            @foreach (var s in Model.MovableStudents)
+                            {
+                                <option value="@s.Id">@s.FullName — @s.SchoolClass.Name</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-success text-nowrap"><i class="bi bi-box-arrow-in-right me-1"></i>Премести</button>
+                    </form>
+                }
+                <hr />
+                <a asp-page="/Admin/Students/Create" class="btn btn-outline-primary w-100"><i class="bi bi-person-plus me-1"></i>Създай нов ученик</a>
+            </div>
+        </div>
+    </div>
+</div>

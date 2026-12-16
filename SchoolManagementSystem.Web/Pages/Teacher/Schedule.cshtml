@@ -1,0 +1,100 @@
+@page
+@using SchoolManagementSystem.Web.Pages.Teacher
+@model SchoolManagementSystem.Web.Pages.Teacher.ScheduleModel
+@{
+    ViewData["Title"] = "Моето разписание";
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Седмично разписание</h2>
+        <p class="text-muted mb-0 small">
+            @if (Model.Teacher is not null)
+            {
+                <span>@Model.Teacher.FullName · @Model.Entries.Count учебни часа</span>
+            }
+        </p>
+    </div>
+    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Печат</button>
+</div>
+
+<form method="get" class="filter-card">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label" for="yearId">Учебна година</label>
+            <select id="yearId" name="yearId" class="form-select" onchange="this.form.submit()">
+                @foreach (var y in Model.Years)
+                {
+                    <option value="@y.Id" selected="@(Model.SelectedYearId == y.Id)">@y.Name @(y.IsActive ? "(активна)" : "")</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Покажи</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Teacher is null)
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-person-x"></i>Няма свързан активен преподавателски профил.</div></div>
+}
+else if (Model.Years.Count == 0 || Model.SelectedYearId == 0)
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-calendar-range"></i>Няма въведени учебни години.</div></div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table schedule-table mb-0">
+                    <thead>
+                    <tr>
+                        <th class="lesson-col">Час</th>
+                        @foreach (var day in ScheduleModel.Days)
+                        {
+                            <th>@Display.DayName(day)</th>
+                        }
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var lesson in ScheduleModel.Lessons)
+                    {
+                        var slot = Display.SlotTimes(lesson);
+                        <tr>
+                            <td class="lesson-col">
+                                <strong>@lesson час</strong>
+                                <small>@Display.FormatTime(slot.Start)–@Display.FormatTime(slot.End)</small>
+                            </td>
+                            @foreach (var day in ScheduleModel.Days)
+                            {
+                                var entry = Model.FindEntry(day, lesson);
+                                <td>
+                                    <div class="schedule-cell">
+                                        @if (entry is not null)
+                                        {
+                                            <div class="schedule-entry teacher-view">
+                                                <div class="subject">@entry.Subject.Name</div>
+                                                <div class="meta"><i class="bi bi-building me-1"></i>Клас @entry.SchoolClass.Name</div>
+                                                <div class="time"><i class="bi bi-clock me-1"></i>@Display.FormatTime(entry.StartTime)–@Display.FormatTime(entry.EndTime)</div>
+                                                <div class="mt-2">
+                                                    <a asp-page="/Teacher/Grades/Index" asp-route-yearId="@entry.AcademicYearId" asp-route-classId="@entry.ClassId" asp-route-subjectId="@entry.SubjectId" class="btn btn-sm btn-outline-primary py-0 px-1" title="Дневник"><i class="bi bi-journal-text"></i></a>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-center text-muted small py-3">—</div>
+                                        }
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

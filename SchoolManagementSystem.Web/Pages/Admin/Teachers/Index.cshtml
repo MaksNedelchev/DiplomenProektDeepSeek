@@ -1,0 +1,103 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Admin.Teachers.IndexModel
+@{
+    ViewData["Title"] = "Преподаватели";
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Списък с преподаватели</h2>
+        <p class="text-muted mb-0 small">Общо намерени: <strong>@Model.Teachers.Count</strong></p>
+    </div>
+    <a asp-page="Create" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Нов преподавател</a>
+</div>
+
+<form method="get" class="filter-card">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label" for="search">Търсене по име или имейл</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" id="search" name="Search" value="@Model.Search" class="form-control" placeholder="Например: Петров" />
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="active">Статус</label>
+            <select id="active" name="Active" class="form-select">
+                <option value="">Всички</option>
+                <option value="true" selected="@(Model.Active == true)">Активни</option>
+                <option value="false" selected="@(Model.Active == false)">Архивирани</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Филтър</button>
+            <a asp-page="Index" class="btn btn-outline-secondary" title="Изчисти"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="card-body p-0">
+        @if (Model.Teachers.Count == 0)
+        {
+            <div class="empty-state"><i class="bi bi-person-workspace"></i>Няма намерени преподаватели.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>Преподавател</th>
+                        <th>Имейл</th>
+                        <th>Телефон</th>
+                        <th>Назначения</th>
+                        <th>Статус</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var t in Model.Teachers)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-sm">@t.FirstName.Substring(0, 1)@t.LastName.Substring(0, 1)</span>
+                                    <div>
+                                        <a asp-page="Details" asp-route-id="@t.Id" class="fw-semibold text-decoration-none">@t.FullName</a>
+                                        <div class="small text-muted">№ @t.Id</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="small">@t.Email</td>
+                            <td class="small text-muted">@(t.PhoneNumber ?? "—")</td>
+                            <td><span class="badge text-bg-light border">@(Model.AssignmentCounts.GetValueOrDefault(t.Id)) предмета/класа</span></td>
+                            <td>
+                                @if (t.IsActive)
+                                {
+                                    <span class="badge text-bg-success">Активен</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary">Архивиран</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-page="Details" asp-route-id="@t.Id" class="btn btn-sm btn-outline-secondary" title="Преглед"><i class="bi bi-eye"></i></a>
+                                <a asp-page="Assignments" asp-route-id="@t.Id" class="btn btn-sm btn-outline-success" title="Предмети и класове"><i class="bi bi-journal-check"></i></a>
+                                <a asp-page="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary" title="Редакция"><i class="bi bi-pencil"></i></a>
+                                <form method="post" asp-page-handler="Toggle" asp-route-id="@t.Id" asp-route-active="@(!t.IsActive)" class="d-inline"
+                                      data-confirm="@(t.IsActive ? "Сигурни ли сте, че искате да архивирате този преподавател?" : "Искате ли да активирате отново този преподавател?")">
+                                    <button type="submit" class="btn btn-sm @(t.IsActive ? "btn-outline-danger" : "btn-outline-success")" title="@(t.IsActive ? "Архивирай" : "Активирай")">
+                                        <i class="bi @(t.IsActive ? "bi-archive" : "bi-arrow-counterclockwise")"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

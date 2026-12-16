@@ -1,0 +1,85 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Student.ProfileModel
+@{
+    ViewData["Title"] = "Моят профил";
+}
+
+@if (Model.Student is null)
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-person-x"></i>Няма свързан активен ученически профил. Свържете се с администратор.</div></div>
+}
+else
+{
+    var s = Model.Student;
+    <div class="page-actions">
+        <div>
+            <h2 class="h5 fw-bold mb-1">Профил на ученик</h2>
+            <p class="text-muted mb-0 small">Данните се поддържат от администратор.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="user-avatar mx-auto mb-3" style="width:84px;height:84px;font-size:1.8rem;">@s.FirstName.Substring(0, 1)@s.LastName.Substring(0, 1)</div>
+                    <h3 class="h5 fw-bold mb-1">@s.FullName</h3>
+                    <p class="text-muted small mb-3">Клас @s.SchoolClass.Name · @s.SchoolClass.AcademicYear.Name</p>
+                    @if (s.IsActive)
+                    {
+                        <span class="badge text-bg-success">Активен профил</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-secondary">Архивиран профил</span>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-person-lines-fill text-primary me-2"></i>Лични данни</div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-person me-2"></i>Име</span>
+                            <span class="fw-semibold">@s.FirstName</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-person me-2"></i>Бащино име</span>
+                            <span class="fw-semibold">@(string.IsNullOrWhiteSpace(s.MiddleName) ? "—" : s.MiddleName)</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-person me-2"></i>Фамилия</span>
+                            <span class="fw-semibold">@s.LastName</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-envelope me-2"></i>Имейл</span>
+                            <span class="fw-semibold">@s.Email</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-telephone me-2"></i>Телефон</span>
+                            <span class="fw-semibold">@(s.PhoneNumber ?? "—")</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-building me-2"></i>Клас</span>
+                            <span class="fw-semibold">@s.SchoolClass.Name (@s.SchoolClass.Grade клас)</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-calendar-range me-2"></i>Учебна година</span>
+                            <span class="fw-semibold">@s.SchoolClass.AcademicYear.Name</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-person-badge me-2"></i>Класен ръководител</span>
+                            <span class="fw-semibold">@(s.SchoolClass.ClassTeacher?.FullName ?? "—")</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-muted"><i class="bi bi-clock me-2"></i>Профилът е създаден</span>
+                            <span class="fw-semibold">@Display.FormatDate(s.CreatedAt)</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+}

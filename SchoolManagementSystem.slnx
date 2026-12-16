@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SchoolManagementSystem.Application/SchoolManagementSystem.Application.csproj" />
+  <Project Path="SchoolManagementSystem.Core/SchoolManagementSystem.Core.csproj" />
+  <Project Path="SchoolManagementSystem.Infrastructure/SchoolManagementSystem.Infrastructure.csproj" />
+  <Project Path="SchoolManagementSystem.Tests/SchoolManagementSystem.Tests.csproj" />
+  <Project Path="SchoolManagementSystem.Web/SchoolManagementSystem.Web.csproj" />
+</Solution>

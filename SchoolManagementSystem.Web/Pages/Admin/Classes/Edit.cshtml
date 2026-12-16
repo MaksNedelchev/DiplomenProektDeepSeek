@@ -1,0 +1,68 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Admin.Classes.EditModel
+@{
+    ViewData["Title"] = "Редакция на клас";
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Редактиране на клас</h2>
+        <p class="text-muted small mb-0">Промяната на учебната година не мести автоматично разписанието и оценките.</p>
+    </div>
+    <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад</a>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Input.Name" class="form-label"></label>
+                    <input asp-for="Input.Name" class="form-control" />
+                    <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.Grade" class="form-label"></label>
+                    <input asp-for="Input.Grade" class="form-control" type="number" min="1" max="13" />
+                    <span asp-validation-for="Input.Grade" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.AcademicYearId" class="form-label"></label>
+                    <select asp-for="Input.AcademicYearId" class="form-select">
+                        @foreach (var y in Model.Years)
+                        {
+                            <option value="@y.Id">@y.Name @(y.IsActive ? "(активна)" : "")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.AcademicYearId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.ClassTeacherId" class="form-label"></label>
+                    <select asp-for="Input.ClassTeacherId" class="form-select">
+                        <option value="">— Без класен ръководител —</option>
+                        @foreach (var t in Model.Teachers)
+                        {
+                            <option value="@t.Id">@t.FullName @(t.IsActive ? "" : "(архивиран)")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.ClassTeacherId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input asp-for="Input.IsActive" class="form-check-input" />
+                        <label asp-for="Input.IsActive" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Запази промените</button>
+                <a asp-page="Details" asp-route-id="@Model.ClassId" class="btn btn-outline-secondary">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

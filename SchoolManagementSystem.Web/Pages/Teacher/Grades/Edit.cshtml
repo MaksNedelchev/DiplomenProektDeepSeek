@@ -1,0 +1,100 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Teacher.Grades.EditModel
+@{
+    ViewData["Title"] = "Редакция на оценка";
+    var gradeTypes = new[]
+    {
+        (GradeType.Oral, "Устно изпитване"),
+        (GradeType.Written, "Писмено изпитване"),
+        (GradeType.Test, "Тест"),
+        (GradeType.Practical, "Практическа работа"),
+        (GradeType.Other, "Друга")
+    };
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Редактиране на оценка</h2>
+        <p class="text-muted small mb-0">Можете да редактирате само оценки, които сами сте въвели.</p>
+    </div>
+    <a asp-page="Index" asp-route-yearId="@Model.Input.AcademicYearId" asp-route-classId="@Model.Input.ClassId" asp-route-subjectId="@Model.Input.SubjectId" asp-route-termId="@Model.Input.TermId" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад към дневника</a>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <div class="alert alert-light border small mb-4">
+            <i class="bi bi-info-circle text-primary me-1"></i>
+            <span><strong>@Model.SubjectName</strong> · Клас <strong>@Model.ClassName</strong> · @Model.AcademicYearName</span>
+        </div>
+
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <input type="hidden" asp-for="Input.AcademicYearId" />
+            <input type="hidden" asp-for="Input.ClassId" />
+            <input type="hidden" asp-for="Input.SubjectId" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Input.TermId" class="form-label"></label>
+                    <select asp-for="Input.TermId" class="form-select">
+                        <option value="">— Изберете срок —</option>
+                        @foreach (var t in Model.Terms)
+                        {
+                            <option value="@t.Id" selected="@(Model.Input.TermId == t.Id)">@t.Name (@Display.FormatDate(t.StartDate) – @Display.FormatDate(t.EndDate))</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.TermId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.StudentId" class="form-label"></label>
+                    <select asp-for="Input.StudentId" class="form-select">
+                        <option value="">— Изберете ученик —</option>
+                        @foreach (var s in Model.Students)
+                        {
+                            <option value="@s.Id" selected="@(Model.Input.StudentId == s.Id)">@s.FullName</option>
+                        }
+                        @if (Model.Students.All(s => s.Id != Model.Input.StudentId) && Model.Input.StudentId > 0)
+                        {
+                            <option value="@Model.Input.StudentId" selected="selected">Текущ ученик (архивиран или преместен)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.StudentId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <label asp-for="Input.Value" class="form-label"></label>
+                    <select asp-for="Input.Value" class="form-select">
+                        @for (var v = 2; v <= 6; v++)
+                        {
+                            <option value="@v" selected="@(Model.Input.Value == v)">@v</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.Value" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <label asp-for="Input.GradeType" class="form-label"></label>
+                    <select asp-for="Input.GradeType" class="form-select">
+                        @foreach (var gt in gradeTypes)
+                        {
+                            <option value="@((int)gt.Item1)" selected="@(Model.Input.GradeType == gt.Item1)">@gt.Item2</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.GradeType" class="text-danger small"></span>
+                </div>
+                <div class="col-lg-5">
+                    <label asp-for="Input.Description" class="form-label"></label>
+                    <input asp-for="Input.Description" class="form-control" maxlength="500" placeholder="По желание: тема или кратка бележка" />
+                    <span asp-validation-for="Input.Description" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Запази промените</button>
+                <a asp-page="Index" asp-route-yearId="@Model.Input.AcademicYearId" asp-route-classId="@Model.Input.ClassId" asp-route-subjectId="@Model.Input.SubjectId" asp-route-termId="@Model.Input.TermId" class="btn btn-outline-secondary">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

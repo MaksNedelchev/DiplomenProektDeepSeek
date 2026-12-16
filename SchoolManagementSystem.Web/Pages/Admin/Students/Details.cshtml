@@ -1,0 +1,83 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Admin.Students.DetailsModel
+@{
+    ViewData["Title"] = "Профил на ученик";
+    var s = Model.Student!;
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">@s.FullName</h2>
+        <p class="text-muted small mb-0">Клас @s.SchoolClass.Name · @s.SchoolClass.AcademicYear.Name</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="Edit" asp-route-id="@s.Id" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Редакция</a>
+        <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center p-4">
+                <div class="user-avatar mx-auto mb-3" style="width:72px;height:72px;font-size:1.6rem;">@s.FirstName.Substring(0, 1)@s.LastName.Substring(0, 1)</div>
+                <h3 class="h5 fw-bold mb-1">@s.FullName</h3>
+                <div class="mb-3">
+                    @if (s.IsActive)
+                    {
+                        <span class="badge text-bg-success">Активен</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-secondary">Архивиран</span>
+                    }
+                </div>
+                <ul class="list-group list-group-flush text-start">
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Имейл</span><span class="fw-semibold small">@s.Email</span></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Телефон</span><span class="fw-semibold small">@(s.PhoneNumber ?? "—")</span></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Клас</span><span class="fw-semibold">@s.SchoolClass.Name</span></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Учебна година</span><span class="fw-semibold">@s.SchoolClass.AcademicYear.Name</span></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Класен ръководител</span><span class="fw-semibold small">@(s.SchoolClass.ClassTeacher?.FullName ?? "—")</span></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Добавен на</span><span class="fw-semibold small">@Display.FormatDate(s.CreatedAt)</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-clipboard-check text-primary me-2"></i>Последни оценки</span>
+                <a asp-page="/Admin/Grades/Index" asp-route-search="@s.LastName" class="small text-decoration-none">Всички оценки</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.RecentGrades.Count == 0)
+                {
+                    <div class="empty-state"><i class="bi bi-clipboard"></i>Ученикът още няма въведени оценки.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr><th>Предмет</th><th>Оценка</th><th>Тип</th><th>Срок</th><th>Преподавател</th><th>Дата</th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var g in Model.RecentGrades)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@g.Subject.Name</td>
+                                    <td><span class="badge grade-badge @Display.GradeBadgeClass(g.Value)">@g.Value</span></td>
+                                    <td class="small">@Display.GradeTypeName(g.GradeType)</td>
+                                    <td class="small">@g.Term.Name</td>
+                                    <td class="small">@g.Teacher.FullName</td>
+                                    <td class="small text-muted">@Display.FormatDate(g.DateCreated)</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

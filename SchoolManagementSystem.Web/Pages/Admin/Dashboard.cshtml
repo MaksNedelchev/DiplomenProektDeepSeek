@@ -1,0 +1,150 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Администраторско табло";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Добре дошли в системата</h2>
+        <p class="text-muted mb-0">
+            Активна учебна година:
+            <strong>@(Model.Dashboard.ActiveYearName ?? "не е зададена")</strong>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Admin/Schedule/Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Нов час</a>
+        <a asp-page="/Admin/Students/Create" class="btn btn-outline-primary"><i class="bi bi-person-plus me-1"></i>Нов ученик</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl">
+        <div class="card stat-card bg-gradient-blue">
+            <div class="card-body">
+                <i class="bi bi-people stat-icon"></i>
+                <div class="stat-label">Ученици</div>
+                <div class="stat-value">@Model.Dashboard.StudentsCount</div>
+                <a asp-page="/Admin/Students/Index" class="text-white small text-decoration-none d-inline-block mt-2">Виж всички <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="card stat-card bg-gradient-teal">
+            <div class="card-body">
+                <i class="bi bi-person-workspace stat-icon"></i>
+                <div class="stat-label">Преподаватели</div>
+                <div class="stat-value">@Model.Dashboard.TeachersCount</div>
+                <a asp-page="/Admin/Teachers/Index" class="text-white small text-decoration-none d-inline-block mt-2">Виж всички <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="card stat-card bg-gradient-purple">
+            <div class="card-body">
+                <i class="bi bi-building stat-icon"></i>
+                <div class="stat-label">Класове</div>
+                <div class="stat-value">@Model.Dashboard.ClassesCount</div>
+                <a asp-page="/Admin/Classes/Index" class="text-white small text-decoration-none d-inline-block mt-2">Виж всички <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="card stat-card bg-gradient-orange">
+            <div class="card-body">
+                <i class="bi bi-journal-bookmark stat-icon"></i>
+                <div class="stat-label">Предмети</div>
+                <div class="stat-value">@Model.Dashboard.SubjectsCount</div>
+                <a asp-page="/Admin/Subjects/Index" class="text-white small text-decoration-none d-inline-block mt-2">Виж всички <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="card stat-card bg-gradient-pink">
+            <div class="card-body">
+                <i class="bi bi-calendar3 stat-icon"></i>
+                <div class="stat-label">Учебни часове</div>
+                <div class="stat-value">@Model.Dashboard.ScheduleEntriesCount</div>
+                <a asp-page="/Admin/Schedule/Index" class="text-white small text-decoration-none d-inline-block mt-2">Разписание <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-person-plus text-primary me-2"></i>Последно добавени ученици</span>
+                <a asp-page="/Admin/Students/Index" class="small text-decoration-none">Всички</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Dashboard.RecentStudents.Count == 0)
+                {
+                    <div class="empty-state"><i class="bi bi-people"></i>Няма добавени ученици.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr><th>Ученик</th><th>Клас</th><th>Имейл</th><th>Добавен</th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var student in Model.Dashboard.RecentStudents)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="avatar-sm">@student.FirstName.Substring(0, 1)@student.LastName.Substring(0, 1)</span>
+                                            <a asp-page="/Admin/Students/Details" asp-route-id="@student.Id" class="fw-semibold text-decoration-none">@student.FullName</a>
+                                        </div>
+                                    </td>
+                                    <td>@student.SchoolClass.Name</td>
+                                    <td class="small text-muted">@student.Email</td>
+                                    <td class="small text-muted">@Display.FormatDate(student.CreatedAt)</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-clipboard-check text-success me-2"></i>Последно въведени оценки</span>
+                <a asp-page="/Admin/Grades/Index" class="small text-decoration-none">Всички</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Dashboard.RecentGrades.Count == 0)
+                {
+                    <div class="empty-state"><i class="bi bi-clipboard"></i>Няма въведени оценки.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr><th>Ученик</th><th>Предмет</th><th>Оценка</th><th>Дата</th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var grade in Model.Dashboard.RecentGrades)
+                            {
+                                <tr>
+                                    <td>@grade.Student.FullName</td>
+                                    <td>@grade.Subject.Name</td>
+                                    <td><span class="badge grade-badge @Display.GradeBadgeClass(grade.Value)">@grade.Value</span></td>
+                                    <td class="small text-muted">@Display.FormatDate(grade.DateCreated)</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

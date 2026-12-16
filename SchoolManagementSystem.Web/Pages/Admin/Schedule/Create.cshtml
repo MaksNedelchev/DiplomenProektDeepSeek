@@ -1,0 +1,237 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Admin.Schedule.CreateModel
+@{
+    ViewData["Title"] = "Нов учебен час";
+    var days = new[]
+    {
+        (SchoolDayOfWeek.Monday, "Понеделник"),
+        (SchoolDayOfWeek.Tuesday, "Вторник"),
+        (SchoolDayOfWeek.Wednesday, "Сряда"),
+        (SchoolDayOfWeek.Thursday, "Четвъртък"),
+        (SchoolDayOfWeek.Friday, "Петък")
+    };
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Добавяне на учебен час</h2>
+        <p class="text-muted small mb-0">Системата проверява за конфликти между класове, преподаватели и поредни номера на часове.</p>
+    </div>
+    <a asp-page="Index" asp-route-yearId="@Model.SelectedYearId" asp-route-classId="@Model.Input.ClassId" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад към разписанието</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label" for="yearFilter">Учебна година</label>
+                <select id="yearFilter" name="YearId" class="form-select" onchange="this.form.submit()">
+                    @foreach (var y in Model.Years)
+                    {
+                        <option value="@y.Id" selected="@(Model.SelectedYearId == y.Id)">@y.Name @(y.IsActive ? "(активна)" : "")</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-arrow-repeat me-1"></i>Зареди класовете</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.SelectedYearId == 0 || Model.Years.Count == 0)
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-calendar-range"></i>Първо създайте учебна година.</div></div>
+}
+else if (Model.Eligible.Count == 0)
+{
+    <div class="card">
+        <div class="empty-state">
+            <i class="bi bi-journal-x"></i>
+            <p class="mb-2">За избраната учебна година няма класове с назначени преподаватели и предмети.</p>
+            <a asp-page="/Admin/Teachers/Index" class="btn btn-outline-primary btn-sm">Назначете предмети и класове на преподавател</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body p-4">
+            <form method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+                <input type="hidden" asp-for="Input.AcademicYearId" />
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Input.ClassId" class="form-label"></label>
+                        <select asp-for="Input.ClassId" class="form-select" id="Input_ClassId">
+                            @foreach (var c in Model.Classes)
+                            {
+                                <option value="@c.Id" selected="@(Model.Input.ClassId == c.Id)">@c.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.ClassId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Input.SubjectId" class="form-label"></label>
+                        <select asp-for="Input.SubjectId" class="form-select" id="Input_SubjectId">
+                            @foreach (var a in Model.Eligible.Where(a => a.ClassId == Model.Input.ClassId).GroupBy(a => a.SubjectId).Select(g => g.First()))
+                            {
+                                <option value="@a.SubjectId" selected="@(Model.Input.SubjectId == a.SubjectId)">@a.Subject.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.SubjectId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Input.TeacherId" class="form-label"></label>
+                        <select asp-for="Input.TeacherId" class="form-select" id="Input_TeacherId">
+                            @foreach (var a in Model.Eligible.Where(a => a.ClassId == Model.Input.ClassId && a.SubjectId == Model.Input.SubjectId))
+                            {
+                                <option value="@a.TeacherId" selected="@(Model.Input.TeacherId == a.TeacherId)">@a.Teacher.FullName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.TeacherId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Input.DayOfWeek" class="form-label"></label>
+                        <select asp-for="Input.DayOfWeek" class="form-select">
+                            @foreach (var d in days)
+                            {
+                                <option value="@((int)d.Item1)">@d.Item2</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.DayOfWeek" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Input.LessonNumber" class="form-label"></label>
+                        <select asp-for="Input.LessonNumber" class="form-select" id="Input_LessonNumber">
+                            @for (var i = 1; i <= 7; i++)
+                            {
+                                <option value="@i">@i час</option>
+                            }
+                        </select>
+                        <div class="form-text">При промяна на номера часовете се попълват автоматично.</div>
+                        <span asp-validation-for="Input.LessonNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 col-lg-2">
+                        <label asp-for="Input.StartTime" class="form-label"></label>
+                        <input asp-for="Input.StartTime" type="time" class="form-control" id="Input_StartTime" asp-format="{0:hh\:mm}" />
+                        <span asp-validation-for="Input.StartTime" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 col-lg-2">
+                        <label asp-for="Input.EndTime" class="form-label"></label>
+                        <input asp-for="Input.EndTime" type="time" class="form-control" id="Input_EndTime" asp-format="{0:hh\:mm}" />
+                        <span asp-validation-for="Input.EndTime" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="alert alert-info small mt-4 mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Поредният номер на часа е между 1 и 7. Началният час трябва да бъде преди крайния. Всеки преподавател може да води само предмети, които са му назначени в съответния клас.
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Запази часа</button>
+                    <a asp-page="Index" asp-route-yearId="@Model.SelectedYearId" asp-route-classId="@Model.Input.ClassId" class="btn btn-outline-secondary">Отказ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const assignments = @Html.Raw(Model.EligibleJson);
+            const classSel = document.getElementById("Input_ClassId");
+            const subjectSel = document.getElementById("Input_SubjectId");
+            const teacherSel = document.getElementById("Input_TeacherId");
+            const lessonSel = document.getElementById("Input_LessonNumber");
+            const startInput = document.getElementById("Input_StartTime");
+            const endInput = document.getElementById("Input_EndTime");
+            if (!classSel || !subjectSel || !teacherSel) return;
+
+            function uniqueBy(arr, keyFn) {
+                const seen = new Set();
+                return arr.filter(function (x) {
+                    const k = keyFn(x);
+                    if (seen.has(k)) return false;
+                    seen.add(k);
+                    return true;
+                });
+            }
+
+            function rebuildTeachers(preferredTeacher) {
+                const classId = Number(classSel.value);
+                const subjectId = Number(subjectSel.value);
+                const teachers = uniqueBy(assignments.filter(function (a) {
+                    return a.classId === classId && a.subjectId === subjectId;
+                }), function (a) { return a.teacherId; });
+
+                teacherSel.innerHTML = "";
+                if (teachers.length === 0) {
+                    teacherSel.innerHTML = '<option value="">— Няма преподаватели —</option>';
+                    return;
+                }
+                teachers.forEach(function (t) {
+                    const opt = document.createElement("option");
+                    opt.value = t.teacherId;
+                    opt.textContent = t.teacherName;
+                    teacherSel.appendChild(opt);
+                });
+                if (preferredTeacher && teachers.some(function (t) { return String(t.teacherId) === String(preferredTeacher); })) {
+                    teacherSel.value = String(preferredTeacher);
+                }
+            }
+
+            function rebuildSubjects(preferredSubject) {
+                const classId = Number(classSel.value);
+                const subjects = uniqueBy(assignments.filter(function (a) {
+                    return a.classId === classId;
+                }), function (a) { return a.subjectId; });
+
+                const previousTeacher = teacherSel.value;
+                subjectSel.innerHTML = "";
+                if (subjects.length === 0) {
+                    subjectSel.innerHTML = '<option value="">— Няма предмети —</option>';
+                    rebuildTeachers(null);
+                    return;
+                }
+                subjects.forEach(function (s) {
+                    const opt = document.createElement("option");
+                    opt.value = s.subjectId;
+                    opt.textContent = s.subjectName;
+                    subjectSel.appendChild(opt);
+                });
+                if (preferredSubject && subjects.some(function (s) { return String(s.subjectId) === String(preferredSubject); })) {
+                    subjectSel.value = String(preferredSubject);
+                }
+                rebuildTeachers(previousTeacher);
+            }
+
+            classSel.addEventListener("change", function () { rebuildSubjects(null); });
+            subjectSel.addEventListener("change", function () { rebuildTeachers(null); });
+
+            if (classSel.value) {
+                rebuildSubjects(subjectSel.value);
+            }
+
+            const slotTimes = {
+                "1": ["08:00", "08:40"], "2": ["08:50", "09:30"], "3": ["09:45", "10:25"],
+                "4": ["10:35", "11:15"], "5": ["11:30", "12:10"], "6": ["12:20", "13:00"],
+                "7": ["13:10", "13:50"]
+            };
+            if (lessonSel && startInput && endInput) {
+                lessonSel.addEventListener("change", function () {
+                    const t = slotTimes[lessonSel.value];
+                    if (t) {
+                        startInput.value = t[0];
+                        endInput.value = t[1];
+                    }
+                });
+            }
+        })();
+    </script>
+}

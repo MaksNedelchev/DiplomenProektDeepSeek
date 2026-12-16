@@ -1,0 +1,60 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Admin.Teachers.AssignmentsModel
+@{
+    ViewData["Title"] = "Предмети и класове";
+    var teacher = Model.Teacher!;
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">@teacher.FullName</h2>
+        <p class="text-muted small mb-0">Отбележете кои предмети преподава преподавателят във всеки клас.</p>
+    </div>
+    <a asp-page="Details" asp-route-id="@teacher.Id" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад</a>
+</div>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+    @if (Model.Classes.Count == 0 || Model.Subjects.Count == 0)
+    {
+        <div class="card"><div class="empty-state"><i class="bi bi-inboxes"></i>Първо създайте класове и предмети.</div></div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var c in Model.Classes)
+            {
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header d-flex align-items-center justify-content-between">
+                            <span><i class="bi bi-building text-primary me-2"></i>@c.Name <span class="text-muted fw-normal small">· @c.AcademicYear.Name</span></span>
+                            @if (!c.IsActive)
+                            {
+                                <span class="badge text-bg-secondary">Архивиран</span>
+                            }
+                        </div>
+                        <div class="card-body">
+                            <div class="checkbox-grid">
+                                @foreach (var s in Model.Subjects)
+                                {
+                                    var value = $"{c.Id}-{s.Id}";
+                                    <label class="checkbox-card d-flex align-items-center gap-2">
+                                        <input type="checkbox" name="SelectedPairs" value="@value" class="form-check-input mt-0"
+                                               checked="@Model.SelectedPairs.Contains(value)" />
+                                        <span>@s.Name @(s.IsActive ? "" : "(архивиран)")</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Запази назначенията</button>
+            <a asp-page="Details" asp-route-id="@teacher.Id" class="btn btn-outline-secondary">Отказ</a>
+        </div>
+    }
+</form>

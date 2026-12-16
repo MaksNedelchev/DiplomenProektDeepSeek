@@ -1,0 +1,56 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Admin.Terms.EditModel
+@{
+    ViewData["Title"] = "Редакция на срок";
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Редактиране на срок</h2>
+        <p class="text-muted small mb-0">Промяната на датите не мести вече въведените оценки.</p>
+    </div>
+    <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад</a>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Input.Name" class="form-label"></label>
+                    <input asp-for="Input.Name" class="form-control" />
+                    <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.StartDate" class="form-label"></label>
+                    <input asp-for="Input.StartDate" type="date" class="form-control" />
+                    <span asp-validation-for="Input.StartDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.EndDate" class="form-label"></label>
+                    <input asp-for="Input.EndDate" type="date" class="form-control" />
+                    <span asp-validation-for="Input.EndDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.AcademicYearId" class="form-label"></label>
+                    <select asp-for="Input.AcademicYearId" class="form-select">
+                        @foreach (var y in Model.Years)
+                        {
+                            <option value="@y.Id">@y.Name @(y.IsActive ? "(активна)" : "") — @Display.FormatDate(y.StartDate) – @Display.FormatDate(y.EndDate)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.AcademicYearId" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Запази промените</button>
+                <a asp-page="Index" class="btn btn-outline-secondary">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

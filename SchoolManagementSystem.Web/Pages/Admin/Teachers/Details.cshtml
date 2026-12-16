@@ -1,0 +1,78 @@
+@page "{id:int}"
+@model SchoolManagementSystem.Web.Pages.Admin.Teachers.DetailsModel
+@{
+    ViewData["Title"] = "Профил на преподавател";
+    var t = Model.Teacher!;
+}
+
+<div class="page-actions">
+    <div>
+        <h2 class="h5 fw-bold mb-1">@t.FullName</h2>
+        <p class="text-muted small mb-0">@t.Email</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="Assignments" asp-route-id="@t.Id" class="btn btn-success"><i class="bi bi-journal-check me-1"></i>Предмети и класове</a>
+        <a asp-page="Edit" asp-route-id="@t.Id" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Редакция</a>
+        <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center p-4">
+                <div class="user-avatar mx-auto mb-3" style="width:72px;height:72px;font-size:1.6rem;">@t.FirstName.Substring(0, 1)@t.LastName.Substring(0, 1)</div>
+                <h3 class="h5 fw-bold mb-1">@t.FullName</h3>
+                <div class="mb-3">
+                    @if (t.IsActive)
+                    {
+                        <span class="badge text-bg-success">Активен</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-secondary">Архивиран</span>
+                    }
+                </div>
+                <ul class="list-group list-group-flush text-start">
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Имейл</span><span class="fw-semibold small">@t.Email</span></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Телефон</span><span class="fw-semibold small">@(t.PhoneNumber ?? "—")</span></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-muted">Добавен на</span><span class="fw-semibold small">@Display.FormatDate(t.CreatedAt)</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-journal-check text-success me-2"></i>Преподавани предмети и класове</span>
+                <span class="badge text-bg-light border">@Model.Assignments.Count</span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Assignments.Count == 0)
+                {
+                    <div class="empty-state"><i class="bi bi-journal-x"></i>Още няма зададени предмети и класове.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr><th>Клас</th><th>Учебна година</th><th>Предмет</th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var a in Model.Assignments)
+                            {
+                                <tr>
+                                    <td><span class="badge text-bg-light border fs-6">@a.SchoolClass.Name</span></td>
+                                    <td>@a.SchoolClass.AcademicYear.Name</td>
+                                    <td class="fw-semibold">@a.Subject.Name</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

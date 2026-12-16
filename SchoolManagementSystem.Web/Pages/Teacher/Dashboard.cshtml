@@ -1,0 +1,164 @@
+@page
+@model SchoolManagementSystem.Web.Pages.Teacher.DashboardModel
+@{
+    ViewData["Title"] = "Табло на преподавател";
+}
+
+@if (Model.Dashboard?.Teacher is null)
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-person-x"></i>Няма свързан активен преподавателски профил. Свържете се с администратор.</div></div>
+}
+else
+{
+    var d = Model.Dashboard;
+    var teacher = d.Teacher!;
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Здравейте, @teacher.FirstName!</h2>
+            <p class="text-muted mb-0">@d.DayName · Преглед на днешните часове и последните оценки.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-page="/Teacher/Grades/Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Нова оценка</a>
+            <a asp-page="/Teacher/Schedule" class="btn btn-outline-primary"><i class="bi bi-calendar3 me-1"></i>Разписание</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-blue">
+                <div class="card-body">
+                    <i class="bi bi-calendar-day stat-icon"></i>
+                    <div class="stat-label">Часове днес</div>
+                    <div class="stat-value">@d.TodaySchedule.Count</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-teal">
+                <div class="card-body">
+                    <i class="bi bi-journal-check stat-icon"></i>
+                    <div class="stat-label">Класове и предмети</div>
+                    <div class="stat-value">@d.Assignments.Count</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-purple">
+                <div class="card-body">
+                    <i class="bi bi-clipboard-check stat-icon"></i>
+                    <div class="stat-label">Последни оценки</div>
+                    <div class="stat-value">@d.RecentGrades.Count</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-5">
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-calendar-day text-primary me-2"></i>Днешно разписание</div>
+                <div class="card-body p-0">
+                    @if (d.TodaySchedule.Count == 0)
+                    {
+                        <div class="empty-state"><i class="bi bi-cup-hot"></i>Днес нямате учебни часове (или е почивен ден).</div>
+                    }
+                    else
+                    {
+                        <ul class="list-clean px-3 py-2">
+                            @foreach (var e in d.TodaySchedule)
+                            {
+                                <li class="d-flex align-items-center gap-3">
+                                    <span class="badge text-bg-primary fs-6">@e.LessonNumber час</span>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold">@e.Subject.Name</div>
+                                        <div class="small text-muted">Клас @e.SchoolClass.Name · @Display.FormatTime(e.StartTime)–@Display.FormatTime(e.EndTime)</div>
+                                    </div>
+                                    <a asp-page="/Teacher/Grades/Index" asp-route-yearId="@e.AcademicYearId" asp-route-classId="@e.ClassId" asp-route-subjectId="@e.SubjectId" class="btn btn-sm btn-outline-primary" title="Дневник"><i class="bi bi-journal-text"></i></a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-7">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-journal-check text-success me-2"></i>Моите класове и предмети</span>
+                    <a asp-page="/Teacher/Classes/Index" class="small text-decoration-none">Всички</a>
+                </div>
+                <div class="card-body p-0">
+                    @if (d.Assignments.Count == 0)
+                    {
+                        <div class="empty-state"><i class="bi bi-journal-x"></i>Още няма назначени класове и предмети.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr><th>Клас</th><th>Предмет</th><th>Учебна година</th><th class="text-end">Дневник</th></tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var a in d.Assignments)
+                                {
+                                    <tr>
+                                        <td><span class="badge text-bg-light border">@a.ClassName</span></td>
+                                        <td class="fw-semibold">@a.SubjectName</td>
+                                        <td class="small text-muted">@a.AcademicYearName</td>
+                                        <td class="text-end">
+                                            <a asp-page="/Teacher/Grades/Index" asp-route-yearId="@a.AcademicYearId" asp-route-classId="@a.ClassId" asp-route-subjectId="@a.SubjectId" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-journal-text"></i> Отвори
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-clock-history text-primary me-2"></i>Последно въведени оценки</span>
+                    <a asp-page="/Teacher/Grades/Index" class="small text-decoration-none">Към дневниците</a>
+                </div>
+                <div class="card-body p-0">
+                    @if (d.RecentGrades.Count == 0)
+                    {
+                        <div class="empty-state"><i class="bi bi-clipboard"></i>Още няма въведени оценки.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr><th>Ученик</th><th>Предмет</th><th>Оценка</th><th>Тип</th><th>Срок</th><th>Дата</th><th class="text-end">Действия</th></tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var g in d.RecentGrades)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@g.Student.FullName</td>
+                                        <td>@g.Subject.Name</td>
+                                        <td><span class="badge grade-badge @Display.GradeBadgeClass(g.Value)">@g.Value</span></td>
+                                        <td class="small">@Display.GradeTypeName(g.GradeType)</td>
+                                        <td class="small">@g.Term.Name</td>
+                                        <td class="small text-muted">@Display.FormatDate(g.DateCreated)</td>
+                                        <td class="text-end">
+                                            <a asp-page="/Teacher/Grades/Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary" title="Редакция"><i class="bi bi-pencil"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
