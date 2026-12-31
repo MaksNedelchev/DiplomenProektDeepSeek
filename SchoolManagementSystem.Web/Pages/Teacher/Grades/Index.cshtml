@@ -8,7 +8,7 @@
 <div class="page-actions">
     <div>
         <h2 class="h5 fw-bold mb-1">Дневник с оценки</h2>
-        <p class="text-muted mb-0 small">Изберете учебна година, клас, предмет и срок, за да видите и въвеждате оценки.</p>
+        <p class="text-muted mb-0 small">Изберете учебна година, клас, предмет и срок, за да преглеждате, въвеждате, редактирате и изтривате оценки.</p>
     </div>
     @if (book is not null)
     {
@@ -119,18 +119,26 @@
                                         <div class="d-flex flex-wrap gap-2">
                                             @foreach (var g in row.Grades)
                                             {
-                                                <span class="d-inline-flex align-items-center gap-1" title="@Display.GradeTypeName(g.GradeType) · @Display.FormatDate(g.DateCreated) · @g.TeacherName">
+                                                <div class="d-inline-flex align-items-center gap-1" title="@Display.GradeTypeName(g.GradeType) · @Display.FormatDate(g.DateCreated) · @g.TeacherName">
                                                     <span class="badge grade-badge @Display.GradeBadgeClass(g.Value)">@g.Value</span>
                                                     <span class="small text-muted">@Display.GradeTypeName(g.GradeType)</span>
                                                     @if (g.TeacherId == Model.CurrentTeacherId)
                                                     {
-                                                        <a asp-page="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-link p-0 ms-1" title="Редактирай оценката"><i class="bi bi-pencil-square"></i></a>
+                                                        <a asp-page="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-link p-0 ms-1" title="Редактирай оценката" aria-label="Редактирай оценката"><i class="bi bi-pencil-square"></i></a>
+                                                        <form method="post" asp-page-handler="Delete" class="d-inline" data-confirm="Сигурни ли сте, че искате да изтриете оценката @g.Value на @row.StudentName?">
+                                                            <input type="hidden" name="id" value="@g.Id" />
+                                                            <input type="hidden" name="yearId" value="@book.AcademicYearId" />
+                                                            <input type="hidden" name="classId" value="@book.ClassId" />
+                                                            <input type="hidden" name="subjectId" value="@book.SubjectId" />
+                                                            <input type="hidden" name="termId" value="@book.TermId" />
+                                                            <button type="submit" class="btn btn-sm btn-link p-0 text-danger" title="Изтрий оценката" aria-label="Изтрий оценката"><i class="bi bi-trash"></i></button>
+                                                        </form>
                                                     }
                                                     else
                                                     {
                                                         <i class="bi bi-lock text-muted small ms-1" title="Оценка, въведена от друг преподавател — само за преглед"></i>
                                                     }
-                                                </span>
+                                                </div>
                                             }
                                         </div>
                                     }

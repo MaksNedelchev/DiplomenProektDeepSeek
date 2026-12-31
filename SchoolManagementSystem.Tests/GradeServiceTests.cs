@@ -369,4 +369,81 @@ public class GradeServiceTests
         Assert.False(result.Success);
         Assert.Contains(result.Errors, e => e.Contains("срок не принадлежи на избраната учебна година"));
     }
+
+    // 12. Преподавателят може да изтрие собствена оценка; тя изчезва от базата и от дневника.
+    [Fact]
+    public async Task Delete_OwnGrade_RemovesItAndUpdatesGradebook()
+    {
+        await using var ctx = await SetupAsync();
+        var first = await ctx.Service.CreateAsync(
+            TestData.Grade(ctx.Ids, ctx.Ids.Student1Id, ctx.Ids.MathId, ctx.Ids.Term1Id, 2),
+            ctx.Ids.Teacher1UserId);
+        var second = await ctx.Service.CreateAsync(
+            TestData.Grade(ctx.Ids, ctx.Ids.Student1Id, ctx.Ids.MathId, ctx.Ids.Term1Id, 6),
+            ctx.Ids.Teacher1UserId);
+        Assert.True(first.Success && second.Success);
+
+        var result = await ctx.Service.DeleteAsync(first.Data, ctx.Ids.Teacher1UserId);
+
+        Assert.True(result.Success, result.Error);
+        Assert.False(await ctx.Db.Db.Grades.AnyAsync(g => g.Id == first.Data));
+        var remaining = await ctx.Db.Db.Grades.AsNoTracking().SingleAsync();
+        Assert.Equal(second.Data, remaining.Id);
+
+        var gradebook = await ctx.Service.GetTeacherGradebookAsync(
+            ctx.Ids.Teacher1UserId, ctx.Ids.Class8AId, ctx.Ids.MathId, ctx.Ids.YearId, ctx.Ids.Term1Id);
+        Assert.True(gradebook.Success, gradebook.Error);
+        var maria = Assert.Single(gradebook.Data!.Students, s => s.StudentId == ctx.Ids.Student1Id);
+        var grade = Assert.Single(maria.Grades);
+        Assert.Equal(6, grade.Value);
+        Assert.Equal(6m, maria.Average);
+    }
+
+    // 13. Преподавателят НЕ може да изтрие оценка, въведена от друг преподавател.
+    [Fact]
+    public async Task Delete_OtherTeachersGrade_IsDeniedAndGradeRemains()
+    {
+        await using var ctx = await SetupAsync();
+        var created = await ctx.Service.CreateAsync(
+            TestData.Grade(ctx.Ids, ctx.Ids.Student1Id, ctx.Ids.MathId, ctx.Ids.Term1Id, 4),
+            ctx.Ids.Teacher1UserId);
+        Assert.True(created.Success, created.Error);
+
+        // Опит за изтриване от друг преподавател (Борис Петров) → отказ по собственост.
+        var result = await ctx.Service.DeleteAsync(created.Data, ctx.Ids.Teacher2UserId);
+
+        Assert.False(result.Success);
+        Assert.Contains("Нямате право да изтриете тази оценка", result.Error);
+        var unchanged = await ctx.Db.Db.Grades.AsNoTracking().SingleAsync(g => g.Id == created.Data);
+        Assert.Equal(4, unchanged.Value);
+    }
+
+    // 14. Несъществуваща оценка не може да бъде изтрита.
+    [Fact]
+    public async Task Delete_NonExistentGrade_Fails()
+    {
+        await using var ctx = await SetupAsync();
+
+        var result = await ctx.Service.DeleteAsync(9999, ctx.Ids.Teacher1UserId);
+
+        Assert.False(result.Success);
+        Assert.Contains("Оценката не е намерена", result.Error);
+    }
+
+    // 15. Непознат/неактивен преподавателски профил не може да изтрива оценки.
+    [Fact]
+    public async Task Delete_WithUnknownTeacherIdentity_FailsAndGradeRemains()
+    {
+        await using var ctx = await SetupAsync();
+        var created = await ctx.Service.CreateAsync(
+            TestData.Grade(ctx.Ids, ctx.Ids.Student1Id, ctx.Ids.MathId, ctx.Ids.Term1Id, 5),
+            ctx.Ids.Teacher1UserId);
+        Assert.True(created.Success, created.Error);
+
+        var result = await ctx.Service.DeleteAsync(created.Data, "unknown-user-id");
+
+        Assert.False(result.Success);
+        Assert.Contains("Няма свързан активен преподавателски профил", result.Error);
+        Assert.True(await ctx.Db.Db.Grades.AnyAsync(g => g.Id == created.Data));
+    }
 }

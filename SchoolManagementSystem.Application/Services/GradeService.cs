@@ -87,6 +87,30 @@ public class GradeService : IGradeService
         return ServiceResult.Ok();
     }
 
+    public async Task<ServiceResult> DeleteAsync(int gradeId, string identityUserId)
+    {
+        var teacher = await _db.Teachers.FirstOrDefaultAsync(t => t.IdentityUserId == identityUserId);
+        if (teacher is null || !teacher.IsActive)
+        {
+            return ServiceResult.Fail("Няма свързан активен преподавателски профил.");
+        }
+
+        var grade = await _db.Grades.FirstOrDefaultAsync(g => g.Id == gradeId);
+        if (grade is null)
+        {
+            return ServiceResult.Fail("Оценката не е намерена.");
+        }
+
+        if (grade.TeacherId != teacher.Id)
+        {
+            return ServiceResult.Fail("Нямате право да изтриете тази оценка. Можете да управлявате само оценките, които сте въвели.");
+        }
+
+        _db.Grades.Remove(grade);
+        await _db.SaveChangesAsync();
+        return ServiceResult.Ok();
+    }
+
     public async Task<Grade?> GetByIdAsync(int gradeId) =>
         await _db.Grades.AsNoTracking()
             .Include(g => g.Student)

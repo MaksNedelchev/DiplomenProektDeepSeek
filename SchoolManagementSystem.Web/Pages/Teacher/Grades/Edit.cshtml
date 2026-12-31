@@ -15,7 +15,7 @@
 <div class="page-actions">
     <div>
         <h2 class="h5 fw-bold mb-1">Редактиране на оценка</h2>
-        <p class="text-muted small mb-0">Можете да редактирате само оценки, които сами сте въвели.</p>
+        <p class="text-muted small mb-0">Можете да редактирате и изтривате само оценки, които сами сте въвели.</p>
     </div>
     <a asp-page="Index" asp-route-yearId="@Model.Input.AcademicYearId" asp-route-classId="@Model.Input.ClassId" asp-route-subjectId="@Model.Input.SubjectId" asp-route-termId="@Model.Input.TermId" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Назад към дневника</a>
 </div>
@@ -91,6 +91,10 @@
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Запази промените</button>
                 <a asp-page="Index" asp-route-yearId="@Model.Input.AcademicYearId" asp-route-classId="@Model.Input.ClassId" asp-route-subjectId="@Model.Input.SubjectId" asp-route-termId="@Model.Input.TermId" class="btn btn-outline-secondary">Отказ</a>
             </div>
+        </form>
+
+        <form method="post" asp-page-handler="Delete" class="mt-4 pt-3 border-top" data-confirm="Сигурни ли сте, че искате да изтриете тази оценка?">
+            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Изтрий оценката</button>
         </form>
     </div>
 </div>

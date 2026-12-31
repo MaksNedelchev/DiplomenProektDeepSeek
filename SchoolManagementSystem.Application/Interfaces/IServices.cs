@@ -84,6 +84,7 @@ public interface IGradeService
 {
     Task<ServiceResult<int>> CreateAsync(GradeInput input, string identityUserId);
     Task<ServiceResult> UpdateAsync(int gradeId, GradeInput input, string identityUserId);
+    Task<ServiceResult> DeleteAsync(int gradeId, string identityUserId);
     Task<Grade?> GetByIdAsync(int gradeId);
     Task<ServiceResult<StudentReport>> GetStudentReportForUserAsync(string identityUserId, int? requestedStudentId, int academicYearId, int? termId);
     Task<StudentReport> GetStudentReportAsync(int studentId, int academicYearId, int? termId);

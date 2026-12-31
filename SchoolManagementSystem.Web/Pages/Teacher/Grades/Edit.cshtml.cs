@@ -99,6 +99,40 @@ public class EditModel : PageModel
         });
     }
 
+    public async Task<IActionResult> OnPostDeleteAsync(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            TempData["Error"] = "Няма свързан активен преподавателски профил.";
+            return RedirectToPage("Index");
+        }
+
+        // Взимаме филтрите на оценката преди изтриването, за да върнем преподавателя в същия дневник.
+        var gradeInfo = await _gradeService.GetGradeForEditAsync(id, userId);
+        if (!gradeInfo.Success)
+        {
+            TempData["Error"] = gradeInfo.Error;
+            return RedirectToPage("Index");
+        }
+
+        var result = await _gradeService.DeleteAsync(id, userId);
+        if (!result.Success)
+        {
+            TempData["Error"] = result.Error;
+            return RedirectToPage("Index");
+        }
+
+        TempData["Success"] = "Оценката е изтрита успешно.";
+        return RedirectToPage("Index", new
+        {
+            yearId = gradeInfo.Data!.AcademicYearId,
+            classId = gradeInfo.Data.ClassId,
+            subjectId = gradeInfo.Data.SubjectId,
+            termId = gradeInfo.Data.TermId
+        });
+    }
+
     private async Task LoadLookupsAsync(string userId, int academicYearId, int classId, int subjectId)
     {
         var assignments = await _gradeService.GetTeacherAssignmentsAsync(userId);

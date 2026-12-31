@@ -127,6 +127,29 @@ public class IndexModel : PageModel
         }
     }
 
+    public async Task<IActionResult> OnPostDeleteAsync(int id, int? yearId, int? classId, int? subjectId, int? termId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            TempData["Error"] = "Няма свързан активен преподавателски профил.";
+        }
+        else
+        {
+            var result = await _gradeService.DeleteAsync(id, userId);
+            if (result.Success)
+            {
+                TempData["Success"] = "Оценката е изтрита успешно.";
+            }
+            else
+            {
+                TempData["Error"] = result.Error;
+            }
+        }
+
+        return RedirectToPage("Index", new { yearId, classId, subjectId, termId });
+    }
+
     public class OptionItem
     {
         public OptionItem(int id, string name)
